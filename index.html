@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year 11 Digital Solutions Homework Tracker</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 40px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); }
+        h1 { color: #2c3e50; margin-top: 0; border-bottom: 2px solid #ecf0f1; padding-bottom: 15px; }
+        .student-card { background: #fdfdfd; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 15px;}
+        .student-name { font-size: 1.2rem; font-weight: bold; color: #2c3e50;}
+        .no-students { text-align: center; color: #7f8c8d; padding: 20px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Teacher Dashboard: Homework Tracker</h1>
+        
+        <div style="background: #edf2f7; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+            <h3 style="margin-top: 0; color: #2d3748;">Add New Student</h3>
+            <form action="/add_student" method="POST" style="display: flex; gap: 10px;">
+                <input type="text" name="first_name" placeholder="First Name" required style="padding: 10px; border-radius: 4px; border: 1px solid #cbd5e0; flex: 1;">
+                <input type="text" name="last_name" placeholder="Last Name" required style="padding: 10px; border-radius: 4px; border: 1px solid #cbd5e0; flex: 1;">
+                <button type="submit" style="background: #3182ce; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">Add Student</button>
+            </form>
+        </div>
+
+        <div style="background: #ebf8ff; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #bee3f8;">
+            <h3 style="margin-top: 0; color: #2b6cb0;">Assign New Homework</h3>
+            <form action="/add_homework" method="POST" style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; gap: 10px;">
+                    <select name="student_id" required style="padding: 10px; border-radius: 4px; border: 1px solid #cbd5e0; flex: 1;">
+                        <option value="" disabled selected>Select a Student...</option>
+                        {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.first_name }} {{ student.last_name }}</option>
+                        {% endfor %}
+                    </select>
+            
+                    <input type="text" name="task" placeholder="Homework Task (e.g., Worksheet 3)" required style="padding: 10px; border-radius: 4px; border: 1px solid #cbd5e0; flex: 2;">
+                    <input type="date" name="due_date" required style="padding: 10px; border-radius: 4px; border: 1px solid #cbd5e0; flex: 1;">
+                </div>
+                <button type="submit" style="background: #2b6cb0; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; align-self: flex-end;">Assign Task</button>
+            </form>
+        </div>
+
+        {% if students %}
+            {% for student in students %}
+                <div class="student-card">
+                    <div class="student-name">{{ student.first_name }} {{ student.last_name }}</div>
+                    <p style="font-weight: bold; color: #4a5568; margin-bottom: 5px;">Tasks assigned: {{ student.homework_tasks|length }}</p>
+    
+                    <ul style="margin-top: 5px; padding-left: 0; list-style-type: none;">
+                        {% for homework in student.homework_tasks %}
+                            <li style="margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 6px; border-left: 4px solid #4a5568; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                                <div>
+                                    <strong style="font-size: 1.05rem;">{{ homework.task }}</strong> 
+                                    <span style="color: #718096; font-size: 0.9rem; margin-left: 5px;">(Due: {{ homework.due_date }})</span>
+                                </div>
+            
+                                <form action="/update_status/{{ homework.id }}" method="POST" style="display: flex; gap: 8px; align-items: center;">
+                                    <select name="status" style="padding: 6px; border-radius: 4px; border: 1px solid #cbd5e0; background-color: #f7fafc; font-size: 0.9rem;">
+                                        <option value="Incomplete" {% if homework.status == 'Incomplete' %}selected{% endif %}>Incomplete</option>
+                                        <option value="Complete" {% if homework.status == 'Complete' %}selected{% endif %}>Complete</option>
+                                        <option value="Completed Late" {% if homework.status == 'Completed Late' %}selected{% endif %}>Completed Late</option>
+                                        <option value="Partially Completed" {% if homework.status == 'Partially Completed' %}selected{% endif %}>Partially Completed</option>
+                                        <option value="Did Not Complete" {% if homework.status == 'Did Not Complete' %}selected{% endif %}>Did Not Complete</option>
+                                    </select>
+                                    <button type="submit" style="background: #4a5568; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: bold;">Update</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-students">No students found in database. Let's add some soon!</p>
+        {% endif %}
+
+    </div>
+</body>
+</html>
